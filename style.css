@@ -1,74 +1,76 @@
 body {
-  background-color: #222;
-  color: #eee;
-  font-family: Arial, sans-serif;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100vh;
   margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(to top, #87ceeb, #ffffff);
+  overflow: hidden;
+  text-align: center;
+  color: #333;
 }
 
 h1 {
-  margin-bottom: 20px;
+  margin-top: 10px;
 }
 
-.game-container {
-  position: relative;
-  border: 2px solid #555;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+#hud {
+  position: fixed;
+  top: 10px;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  font-size: 20px;
+  font-weight: bold;
+  z-index: 10;
 }
 
-canvas {
-  background-color: #333;
+#gameContainer {
+  width: 100vw;
+  height: 90vh;
   display: block;
 }
 
-.stats {
-  margin-top: 20px;
-  font-size: 1.2em;
-}
-
-#currentScore {
-  font-weight: bold;
-  color: #0f0;
-}
-
-#endGameMessage {
-  position: absolute;
+.centered-text {
+  position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background-color: rgba(0, 0, 0, 0.8);
-  padding: 30px;
-  border-radius: 10px;
-  text-align: center;
-  color: white;
-}
-
-#endGameMessage h2 {
-  margin-top: 0;
-  font-size: 2em;
-}
-
-#endGameMessage p {
-  font-size: 1.5em;
-}
-
-#restartButton {
-  margin-top: 20px;
-  padding: 10px 20px;
-  font-size: 1.2em;
+  font-size: 48px;
   font-weight: bold;
   color: white;
-  background-color: #007bff;
-  border: none;
-  border-radius: 5px;
+  text-shadow: 0 0 10px black;
+  z-index: 20;
+}
+
+#endGameMessage {
+  background: rgba(0,0,0,0.7);
+  padding: 30px;
+  border-radius: 15px;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 18px;
   cursor: pointer;
+  margin-top: 10px;
+}
+
+/* Estilo do botão buzina */
+#hornButton {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 12px 20px;
+  font-size: 18px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  z-index: 15;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  user-select: none;
   transition: background-color 0.3s ease;
 }
 
-#restartButton:hover {
+#hornButton:hover {
   background-color: #0056b3;
 }

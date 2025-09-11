@@ -4,6 +4,9 @@ const currentScoreDisplay = document.getElementById('currentScore');
 const finalScoreDisplay = document.getElementById('finalScore');
 const endGameMessage = document.getElementById('endGameMessage');
 const restartButton = document.getElementById('restartButton');
+const startButton = document.getElementById('startButton');
+const gameContainer = document.querySelector('.game-container');
+const stats = document.querySelector('.stats');
 
 canvas.width = 400;
 canvas.height = 600;
@@ -12,6 +15,12 @@ let score = 0;
 let gameOver = false;
 let roadSpeed = 5;
 let roadY = 0;
+
+const hornSound = document.getElementById('hornSound');
+const crashSound = document.getElementById('crashSound');
+const engineSound = document.getElementById('engineSound');
+
+let enginePlaying = false;
 
 // Propriedades do carro do jogador
 const player = {
@@ -23,7 +32,6 @@ const player = {
     color: 'blue'
 };
 
-// Carros inimigos
 let enemies = [];
 const enemySpawnRate = 0.02;
 
@@ -34,31 +42,35 @@ function createEnemy() {
     enemies.push({ x, y, width: 40, height: 70, speed, color: 'red' });
 }
 
-// Lógica de controle do teclado
+// Controle teclado
 const keys = {};
+
 window.addEventListener('keydown', (e) => {
     keys[e.key] = true;
+
+    if (e.key === ' ' || e.key.toLowerCase() === 'b') {
+        hornSound.currentTime = 0;
+        hornSound.play();
+    }
 });
+
 window.addEventListener('keyup', (e) => {
     keys[e.key] = false;
 });
 
-// Função para desenhar um carro aprimorado (vista de cima)
+// Desenhar carro
 function drawCar(car) {
     const carWidth = car.width;
     const carHeight = car.height;
 
     ctx.fillStyle = car.color;
     ctx.beginPath();
-    // Corpo principal do carro
     ctx.rect(car.x - carWidth / 2, car.y, carWidth, carHeight);
-    // Janelas (simuladas)
     ctx.fillStyle = '#333';
     ctx.rect(car.x - carWidth / 2 + 5, car.y + carHeight / 4, carWidth - 10, carHeight / 2);
     ctx.closePath();
     ctx.fill();
     
-    // Faróis (simulados)
     ctx.fillStyle = 'yellow';
     ctx.beginPath();
     ctx.rect(car.x - carWidth / 2, car.y + carHeight - 10, 5, 5);
@@ -67,8 +79,6 @@ function drawCar(car) {
     ctx.fill();
 }
 
-
-// Função para reiniciar o jogo
 function restartGame() {
     gameOver = false;
     score = 0;
@@ -76,47 +86,55 @@ function restartGame() {
     enemies = [];
     player.x = canvas.width / 2;
     endGameMessage.style.display = 'none';
+    startEngine();
     gameLoop();
 }
 
 restartButton.addEventListener('click', restartGame);
 
-// Loop principal do jogo
+function startEngine() {
+    if (!enginePlaying) {
+        engineSound.currentTime = 0;
+        engineSound.play().catch(() => {});
+        enginePlaying = true;
+    }
+}
+
+function stopEngine() {
+    engineSound.pause();
+    enginePlaying = false;
+}
+
 function gameLoop() {
     if (gameOver) {
         finalScoreDisplay.textContent = score;
         endGameMessage.style.display = 'block';
+        stopEngine();
         return;
     }
 
-    // Limpar o canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Rolagem da estrada
     roadY += roadSpeed;
     if (roadY >= 40) {
         roadY = 0;
     }
-    
-    // Desenhar a pista
+
     ctx.fillStyle = '#444';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
-    // Desenhar as linhas da pista
+
     ctx.fillStyle = 'yellow';
     for (let i = 0; i < canvas.height; i += 40) {
         ctx.fillRect(canvas.width / 2 - 2, (i + roadY) % canvas.height, 4, 20);
     }
 
-    // Movimentação do jogador
     if (keys['ArrowLeft'] && player.x > player.width / 2) {
         player.x -= player.speed;
     }
     if (keys['ArrowRight'] && player.x < canvas.width - player.width / 2) {
         player.x += player.speed;
     }
-    
-    // Desenhar o carro do jogador
+
     drawCar({
         x: player.x,
         y: player.y,
@@ -125,28 +143,26 @@ function gameLoop() {
         color: player.color
     });
 
-    // Movimentar e desenhar inimigos
     enemies.forEach((enemy, index) => {
         enemy.y += enemy.speed;
         drawCar(enemy);
 
-        // Remover inimigos que saíram da tela e aumentar a pontuação
         if (enemy.y > canvas.height) {
             enemies.splice(index, 1);
             score++;
             currentScoreDisplay.textContent = score;
         }
 
-        // Detecção de colisão (retângulos)
         if (player.x - player.width / 2 < enemy.x + enemy.width / 2 &&
             player.x + player.width / 2 > enemy.x - enemy.width / 2 &&
             player.y < enemy.y + enemy.height &&
             player.y + player.height > enemy.y) {
+            crashSound.play();
             gameOver = true;
+            stopEngine();
         }
     });
 
-    // Criar novos inimigos
     if (Math.random() < enemySpawnRate) {
         createEnemy();
     }
@@ -154,5 +170,10 @@ function gameLoop() {
     requestAnimationFrame(gameLoop);
 }
 
-// Iniciar o jogo
-gameLoop();
+startButton.addEventListener('click', () => {
+    startButton.style.display = 'none';
+    gameContainer.style.display = 'block';
+    stats.style.display = 'block';
+    startEngine();
+    gameLoop();
+});

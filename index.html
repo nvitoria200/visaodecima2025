@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Jogo de Carro 2D - Visão de Cima</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css" />
 </head>
 <body>
     <h1>Jogo de Carro 2D</h1>
-    <div class="game-container">
+
+    <button id="startButton">Começar</button>
+
+    <div class="game-container" style="display:none;">
         <canvas id="gameCanvas"></canvas>
         <div id="endGameMessage" style="display: none;">
             <h2>Fim de Jogo!</h2>
@@ -16,9 +19,17 @@
             <button id="restartButton">Reiniciar Jogo</button>
         </div>
     </div>
-    <div class="stats">
+
+    <div class="stats" style="display:none;">
         <p>Pontuação: <span id="currentScore">0</span></p>
     </div>
+
+    <!-- Audios -->
+    <audio id="hornSound" src="buzina.mp3"></audio>
+    <audio id="crashSound" src="batida.mp3"></audio>
+    <audio id="engineSound" src="engine.mp3" loop></audio>
+
     <script src="script.js"></script>
 </body>
 </html>
+
